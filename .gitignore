@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+data/
+build/drawn_image.mem
+
+# Quartus output
+fpga/db/
+fpga/incremental_db/
+fpga/output_files/
+fpga/c5_pin_model_dump.txt
+*.qws
+
+# Simulation output
+fpga/sim/build_*/
+fpga/sim/*.log
+fpga/transcript
+fpga/work/
+*.wlf
