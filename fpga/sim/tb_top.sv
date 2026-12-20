@@ -4,7 +4,7 @@ module tb_top;
     import tpu_config::*;
     logic       CLOCK_50 = 0;
     logic [1:0] KEY = 2'b11;
-    logic [6:0] SW = 0;
+    logic [9:0] SW = 0;
     logic [9:0] LEDR;
     logic [6:0] HEX0, HEX1, HEX2, HEX3, HEX4, HEX5;
 
@@ -27,7 +27,7 @@ module tb_top;
         $readmemh("grid_labels.mem", labels);
         KEY[0] = 0; repeat (10) @(negedge CLOCK_50); KEY[0] = 1;
         for (int t = 0; t < TESTS; t++) begin
-            SW = 7'(t);
+            SW = 10'(t);
             repeat (5) @(negedge CLOCK_50);
             KEY[1] = 0; repeat (20) @(negedge CLOCK_50); KEY[1] = 1;
             for (int i = 0; i < 60000 && !LEDR[0]; i++) @(negedge CLOCK_50);

@@ -2,7 +2,6 @@
 .venv/
 __pycache__/
 data/
-build/drawn_image.mem
 
 # Quartus output
 fpga/db/

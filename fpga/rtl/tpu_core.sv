@@ -11,7 +11,8 @@ module tpu_core
     input  logic                  start,
     output logic                  busy,
     output logic                  done,     // 1-cycle pulse
-    output logic [3:0]            digit
+    output logic [3:0]            digit,
+    output logic [9:0][31:0]      scores    // steady until the next run
 );
     typedef enum logic [2:0] {IDLE, FEED, DRAIN, PICK, WAIT_PICK} state_t;
     state_t state;
@@ -22,7 +23,8 @@ module tpu_core
     logic [WGT_AW-1:0]  waddr;              // simply counts up
 
     logic [HIDDEN-1:0][7:0]   hidden;       // layer 1 results
-    logic [SCORES-1:0][31:0]  scores;       // layer 2 results
+    logic [SCORES-1:0][31:0]  totals;       // layer 2 results
+    assign scores = totals[9:0];
 
     logic last_step, last_group;
     assign last_step  = step  == (layer2 ? IMG_AW'(STEPS2 - 1)
@@ -150,11 +152,11 @@ module tpu_core
             for (g = 0; g < GROUPS2; g++) begin : g_score
                 always_ff @(posedge clk)
                     if (grid_done[r] && layer2 && grid_group[r] == g)
-                        scores[g*ROWS + r] <= grid_total[r];
+                        totals[g*ROWS + r] <= grid_total[r];
             end
         end
     endgenerate
 
     argmax u_argmax (.clk, .rst, .start(pick_start),
-                     .scores(scores[9:0]), .done, .digit);
+                     .scores, .done, .digit);
 endmodule

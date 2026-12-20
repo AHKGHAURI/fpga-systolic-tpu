@@ -9,6 +9,7 @@ module tb_tpu_core;
     logic [COLS-1:0][7:0] img_data = '0;
     logic                 busy, done;
     logic [3:0]           digit;
+    logic [9:0][31:0]     scores;
 
     tpu_core dut (.*);
     always #10 clk = ~clk;                         // 50 MHz

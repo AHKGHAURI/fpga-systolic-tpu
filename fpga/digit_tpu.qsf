@@ -16,6 +16,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/relu.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/argmax.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tpu_core.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/seven_seg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/jtag_link.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/speed_meter.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/digit_tpu_top.sv
 set_global_assignment -name SDC_FILE digit_tpu.sdc
 
@@ -40,6 +42,12 @@ set_location_assignment PIN_V25 -to SW[5]
 set_instance_assignment -name IO_STANDARD "2.5 V" -to SW[5]
 set_location_assignment PIN_AC28 -to SW[6]
 set_instance_assignment -name IO_STANDARD "2.5 V" -to SW[6]
+set_location_assignment PIN_AD30 -to SW[7]
+set_instance_assignment -name IO_STANDARD "2.5 V" -to SW[7]
+set_location_assignment PIN_AC29 -to SW[8]
+set_instance_assignment -name IO_STANDARD "2.5 V" -to SW[8]
+set_location_assignment PIN_AA30 -to SW[9]
+set_instance_assignment -name IO_STANDARD "2.5 V" -to SW[9]
 set_location_assignment PIN_AA24 -to LEDR[0]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[0]
 set_location_assignment PIN_AB23 -to LEDR[1]
