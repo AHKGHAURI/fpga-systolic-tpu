@@ -29,6 +29,52 @@ the Python model bit for bit.
    in 8 bits again.
 4. Layer 2 reuses the same grid to produce 10 scores, and the highest one wins.
 
+## Live drawing (in development)
+
+**Not built yet.** This section describes the design we are working towards.
+
+You draw a digit on the laptop, and the FPGA updates its guess while you are
+still drawing.
+
+```
+ draw_digit.py  -- picture, many times a second -->  JTAG receiver
+   (laptop)               USB-Blaster cable               |
+       ^                                                  v
+       |                                              tpu_core --> HEX0 (guess)
+       +------------ 10 scores, cycle count --------------+
+```
+
+1. `draw_digit.py` sends the current picture to the board many times a second.
+2. The picture travels over the USB-Blaster cable that also programs the board,
+   into a small JTAG receiver on the FPGA. The board's USB serial port is wired
+   to the ARM processor, not to the FPGA logic, so JTAG is the simpler route.
+3. The receiver writes the picture into `tpu_core` and starts it. The core
+   already has the inputs this needs.
+4. The FPGA shows its guess on HEX0 and sends back the 10 scores, which the
+   laptop draws as live bars.
+
+### Showing that the FPGA does the work
+
+- **No Python fallback:** in live mode every answer comes from the board. Hold
+  KEY[0] (reset) and the guesses stop.
+- **Cycle counter:** the FPGA measures each run. Simulation gives 448 cycles,
+  about 9 µs.
+- **Speed test:** a switch runs the stored images non-stop and shows images per
+  second, to compare with the Python model. The estimate is about 90,000 per
+  second, including loading each image. The USB link is much slower than the
+  grid, so live drawing alone does not show the chip's full speed.
+
+### Progress
+
+- [x] Accelerator core, matching the Python model in simulation
+- [x] Demo with 100 stored images, compiled for the board
+- [ ] Stored-image demo confirmed on the board
+- [ ] JTAG receiver on the FPGA, with a testbench
+- [ ] Live mode and score bars in `draw_digit.py`
+- [ ] Cycle counter
+- [ ] Speed test
+- [ ] Live drawing confirmed on the board
+
 ## Folders
 
 - `python/`: training, conversion to 8 bits, the reference model and a drawing app
@@ -83,8 +129,3 @@ size of the grid.
 
 `python draw_digit.py` opens a window where you can draw a digit. For now its
 answers come from the Python model, not the FPGA.
-
-## Planned
-
-- Live drawing: send the picture to the FPGA over USB and show its guess while
-  you draw.
