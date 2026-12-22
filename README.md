@@ -1,25 +1,25 @@
-# digit-tpu
+# fpga-systolic-tpu
 
-A small TPU-style neural network accelerator that recognises handwritten
-digits on an FPGA. It is written in SystemVerilog for the Terasic DE10-Standard
-(Cyclone V).
+An 8×8 INT8 systolic-array TPU neural network accelerator that recognises handwritten
+digits on an FPGA in real time. Written in SystemVerilog for the **Terasic DE10-Standard**
+(Cyclone V `5CSXFC6D6F31C6`), built in collaboration with `haseeb6111` (`tinyTPU_DE10`).
 
-A network trained in PyTorch is converted to 8-bit whole numbers and run on an
-8x8 systolic grid of multiply-add units. In simulation, the hardware matches
-the Python model bit for bit.
+A network trained in PyTorch is quantized to 8-bit integers and executed on an
+8×8 systolic grid of multiply-add units. Both in simulation and **verified live on
+hardware**, the FPGA matches the Python INT8 reference model bit-for-bit (10/10 scores).
 
 ## Results
 
 | | |
 |---|---|
 | Network | 784 inputs, 32 hidden neurons (ReLU), 10 outputs |
-| Time per image | 448 cycles, about 9 µs at 50 MHz (simulated) |
-| Stored test images read correctly | 99 of 100 (simulated) |
-| Logic | 1,273 of 41,910 ALMs (3%) |
+| Time per image | 448 cycles, 8.96 µs at 50 MHz (hardware verified) |
+| Stored test images read correctly | 99 of 100 (simulated & hardware) |
+| Logic | 1,258 of 41,910 ALMs (3%) |
 | DSP blocks | 33 of 112 (29%) |
 | RAM blocks | 127 of 553 (23%) |
-| Speed test | about 90,900 images per second (simulated) |
-| Timing | meets 50 MHz |
+| Speed test | 90,909–90,910 images per second (hardware verified) |
+| Timing | meets 50 MHz (+9.96 ns setup slack) |
 
 ## How it works
 
@@ -30,10 +30,13 @@ the Python model bit for bit.
    in 8 bits again.
 4. Layer 2 reuses the same grid to produce 10 scores, and the highest one wins.
 
-## Live drawing
+## Live drawing & TPU matrix-multiply inspector
 
 Draw a digit on the laptop, and the FPGA updates its guess while you are still
-drawing. **This works in simulation but has not been tested on the board yet.**
+drawing — alongside a live 4-step **Systolic TPU Pipeline Inspector** showing the
+28×28 quantized input `X`, Layer 1 weight map `W1`, 32 ReLU hidden activations `H`,
+Layer 2 MAC terms, full `W2` weight matrix (`d0`–`d9`), and bit-exact FPGA verification.
+**Confirmed working on real DE10-Standard hardware on Windows and Linux.**
 
 ```
  draw_digit.py  -- picture, up to 30 a second -->  jtag_link
@@ -68,12 +71,13 @@ found, set `QUARTUS_BIN` to its `bin` folder.
 
 - [x] Accelerator core, matching the Python model in simulation
 - [x] Demo with 100 stored images, compiled for the board
-- [ ] Stored-image demo confirmed on the board
+- [x] Stored-image demo confirmed on the board
 - [x] JTAG receiver on the FPGA, with a testbench
-- [x] Live mode and score bars in `draw_digit.py`
+- [x] Live mode, score bars, and 4-step matrix-multiply inspector in `draw_digit.py`
+- [x] Windows `quartus_stp` JTAG server support (`stderr` unbuffered output)
 - [x] Cycle counter
-- [x] Speed test
-- [ ] Live drawing confirmed on the board
+- [x] Speed test (90,909 images/sec confirmed on board)
+- [x] Live drawing confirmed on the board (bit-exact 10/10 scores)
 
 ## Folders
 

@@ -5,7 +5,11 @@
 # Every line for Python starts with "TPU", because Quartus prints other text.
 # Quartus holds back normal "puts" text until it exits, so write to the output
 # directly.
-set out [open /dev/stdout w]
+if {$::tcl_platform(platform) eq "windows"} {
+    set out stderr
+} else {
+    set out [open /dev/stdout w]
+}
 proc say {text} { puts $::out "TPU $text"; flush $::out }
 
 proc open_board {} {
